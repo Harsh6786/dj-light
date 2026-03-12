@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sound DJ Light</title>
+
+<style>
+body{
+margin:0;
+height:100vh;
+background:black;
+display:flex;
+justify-content:center;
+align-items:center;
+font-family:sans-serif;
+color:white;
+}
+
+button{
+padding:20px 30px;
+font-size:18px;
+border:none;
+border-radius:10px;
+cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<button onclick="start()">Start DJ Light</button>
+
+<script>
+
+async function start(){
+
+document.body.innerHTML="";
+
+const stream = await navigator.mediaDevices.getUserMedia({audio:true});
+const audioContext = new AudioContext();
+const source = audioContext.createMediaStreamSource(stream);
+
+const analyser = audioContext.createAnalyser();
+analyser.fftSize = 256;
+
+source.connect(analyser);
+
+const dataArray = new Uint8Array(analyser.frequencyBinCount);
+
+function animate(){
+
+analyser.getByteFrequencyData(dataArray);
+
+let sum = 0;
+for(let i=0;i<dataArray.length;i++){
+sum += dataArray[i];
+}
+
+let volume = sum / dataArray.length;
+
+let hue = volume * 3;
+
+document.body.style.background =
+`hsl(${hue},100%,50%)`;
+
+requestAnimationFrame(animate);
+}
+
+animate();
+
+}
+
+</script>
+
+</body>
+</html>
